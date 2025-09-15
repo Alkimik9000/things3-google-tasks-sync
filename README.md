@@ -1,43 +1,26 @@
 # Things3 ↔ Google Tasks Sync
 
-**A cross-platform bridge for your tasks.** This project began as a simple script to export the
-Things3 *Today* view. It has evolved into a two‑way workflow that keeps
-Things3 in sync with Google Tasks, enabling access to your to‑dos on any
-device.
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![Apple](https://img.shields.io/badge/Apple-Ecosystem-black?logo=apple)
+![Google Tasks](https://img.shields.io/badge/Google%20Tasks-4285F4?logo=google&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
+![Made with ❤️](https://img.shields.io/badge/Made%20with-%E2%9D%A4-red)
 
-## Why?
+A Python tool that provides a **two-way automated sync** between  
+**Things3** (Apple's popular task manager) and **Google Tasks**.
 
-Things3 works beautifully on macOS and iOS but it is locked to the Apple
-ec osystem. I needed my task list on Android and other platforms, so this
-project was born. The scripts here extract tasks from Things3 using
-AppleScript and Python, synchronise them with Google Tasks and optionally
-process tasks from Google Tasks back into Things3.
+## ✨ Features
+- Syncs tasks both ways (Things3 ↔ Google Tasks).
+- Handles task creation, updates, and completion status.
+- Runs automatically on schedule (cron/job friendly).
+- Detects and resolves conflicts gracefully.
 
-## Key Features
-
-- **Two‑way synchronisation** – export from Things3 and import from Google Tasks.
-- **Task extraction** – grab tasks from the *Today*, *Upcoming* and
-  *Anytime* lists as CSV files.
-- **Time support** – Today exports now include a `DueTime` column with the
-  task's time in 24‑hour format when available.
-- **Google Tasks integration** – `import_google_tasks.py` keeps your
-  Google list aligned with the CSV data.
-- **Server processing** – optional scripts under `server/` pull English
-  tasks from Google, translate them to Hebrew via OpenAI and prepare
-  Things links for easy re‑entry on iPad.
-- **Launch agent / cron** – run the sync automatically every ten minutes
-  with `sync_today.sh` and `com.things3.today_sync.plist`.
-- **Detailed logs** – monitor operations and keep the last 24 hours of
-  output.
 
 ## Prerequisites
 
 - **macOS** with Things3 installed
-- **Python 3.x** (included with macOS)
 - Google account for Google Tasks
 
-Optional server features require Python 3 on Linux and the
-packages noted in [`server/README.md`](server/README.md).
 
 ## Setup
 
