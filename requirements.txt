@@ -1,0 +1,11 @@
+# Runtime
+Flask>=3.1,<4
+google-api-python-client>=2.172,<3
+google-auth>=2.40,<3
+google-auth-oauthlib>=1.2,<2
+keyring>=25.7,<26
+requests>=2.32,<3
+rumps>=0.4,<0.5
+
+# Tests
+pytest>=9.2,<10
