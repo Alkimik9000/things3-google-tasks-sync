@@ -1,161 +1,126 @@
-# Things3 ↔ Google Tasks Local Sync
+# Things 3 ↔ Google Tasks sync
 
-**A local macOS solution for syncing your tasks.** This project provides two-way 
-synchronization between Things3 and Google Tasks, enabling access to your to-dos 
-on any device while running entirely on your Mac.
+Mirrors your Things 3 to-dos into Google Tasks so they are available on a phone, and brings a few
+safe changes back. It runs entirely on your Mac and is operated from a local control center in the
+browser, with an optional menu-bar item and background schedule.
 
-## Features
+Things is the source of truth. The sync never cancels, trashes or deletes anything in Things.
 
-- **Two-way synchronization** – Changes in Google Tasks sync back to Things3
-- **Completed task sync** – Tasks completed in Google Tasks are marked complete in Things3
-- **Multi-list support** – Sync Today, Upcoming, Anytime, and Someday lists
-- **English task processing** – Automatically translate English tasks to Hebrew (optional)
-- **Local automation** – Runs entirely on your Mac with LaunchAgent scheduling
-- **Smart duplicate handling** – Prevents duplicate tasks across lists
+## What it does
 
-## Prerequisites
+- **Things → Google:** new, edited, moved, completed and removed to-dos are mirrored into the Google
+  list bound to each Things list (Inbox, Today, Upcoming, Anytime, Someday).
+- **Google → Things, automatic:** a task checked off on the phone is completed in Things; a task
+  created on the phone is added to the Things Inbox.
+- **Google → Things, on request:** title, notes and date edits, deletions and conflicts wait in the
+  Review page until you decide. A deletion on Google can never delete anything in Things.
+- **Never touched:** repeating templates, and to-dos inside finished or trashed projects.
+- **Dates:** Google has one date per task. By default it shows the Things deadline, or the When date
+  if there is no deadline. A Google date is never written into Things as a deadline unless you choose that.
+- **Checklists:** shown as lines in the Google notes, or as Google subtasks (one-way: tick items in
+  Things; a subtask ticked on the phone is put back at the next sync).
 
-- **macOS** with Things3 installed
-- **Python 3.x** with pip
-- Google account for Google Tasks
-- Things3 auth token (see setup)
+Every sync can be previewed first. Large removals, a suspiciously small read of Things, or many
+completions at once stop the run until you confirm.
+
+## Requirements
+
+- macOS with Things 3
+- Python 3.10 or newer
+- Node 18 or newer (only to build the control center once)
+- A Google account, and an OAuth client file of type "Desktop app" for the Google Tasks API
 
 ## Setup
 
-1. Clone this repository and navigate to it:
-   ```bash
-   git clone https://github.com/yourusername/Things3-Android-Companion-App.git
-   cd Things3-Android-Companion-App
-   ```
+```bash
+python3 -m venv venv
+venv/bin/pip install -r requirements.txt
+cd web && npm install && npm run build && cd ..
+```
 
-2. Run the setup script:
-   ```bash
-   ./setup.sh
-   ```
-
-3. Get your Things3 auth token:
-   - Open Things3 on Mac
-   - Go to **Things** → **Settings** → **General**
-   - Click **Enable Things URLs** → **Manage**
-   - Copy your auth token
-
-4. Set the auth token in your environment:
-   ```bash
-   export THINGS_AUTH_TOKEN="your-token-here"
-   echo 'export THINGS_AUTH_TOKEN="your-token-here"' >> ~/.zshrc
-   ```
-
-5. (Optional) For English to Hebrew translation, set your OpenAI API key:
-   ```bash
-   export OPENAI_API_KEY="your-key-here"
-   echo 'export OPENAI_API_KEY="your-key-here"' >> ~/.zshrc
-   ```
-
-## Installation
-
-Install the automated sync to run every 30 minutes:
+Put the OAuth client file at
+`~/Library/Application Support/Things3GoogleSync/credentials.json`, then install the app:
 
 ```bash
-./install_local_sync.sh
+venv/bin/python -m things_sync install-app
 ```
 
-The sync will now run automatically in the background. To check status:
-```bash
-launchctl list | grep com.things3.local_sync
-```
+## Open it
 
-## Manual Usage
+Click **Things Sync** in the Dock. The control center opens in your browser. Click the icon again to
+bring it back, and quit the app from the Dock to stop it.
 
-Run the complete sync workflow manually:
-```bash
-./local_sync_workflow.sh
-```
+On first use: sign in to Google, bind each Things list to a Google list in Settings, preview, and
+sync. Tasks that were already in a Google list before the first sync are never deleted or imported
+automatically; they are listed in Review.
 
-This will:
-1. Extract tasks from Things3 to CSV files
-2. Sync tasks to Google Tasks
-3. Sync changes from Google Tasks back to Things3
-4. Process English tasks (if OpenAI key is set)
+Without the Dock app, `venv/bin/python -m things_sync serve` does the same thing from a terminal.
 
-## How It Works
+To let a deadline removed on Google be removed in Things, switch on
+Things → Settings → General → Enable Things URLs. Nothing needs to be copied; the sync reads it from Things.
 
-### Workflow Steps
+## Commands
 
-1. **Extract** - AppleScript extracts tasks from Things3 into CSV files
-2. **Upload** - Tasks are synced to Google Tasks, maintaining mappings
-3. **Monitor** - Changes in Google Tasks are detected
-4. **Update** - Things3 is updated via URL scheme for:
-   - Due date changes
-   - Task completions (marks complete in Things3, then deletes from Google)
-   - Deleted tasks
+All commands are `venv/bin/python -m things_sync <command>`.
 
-### File Structure
+| Command | What it does |
+| --- | --- |
+| `install-app` | Build the Dock app and put its icon in the Dock |
+| `serve` | Start the control center (`--port`, `--no-browser`) |
+| `menubar` | Start the menu-bar item, which includes the control center |
+| `run` | Preview a sync; `run --apply` makes the changes |
+| `lists` | Show Google lists and which Things list each is bound to |
+| `bind` | Bind Things lists to Google lists of the same name (`--create-missing`) |
+| `signin` / `signout` | Sign in to Google in the browser / forget the sign-in |
+| `doctor` | Run the diagnostics checks |
+| `probe` | Test every Things write on one throwaway Inbox to-do, then trash it |
+| `schedule install` / `uninstall` / `status` | Manage the background schedule |
 
-```
-outputs/
-├── today_view.csv         # Extracted Today tasks
-├── upcoming_tasks.csv     # Extracted Upcoming tasks
-├── anytime_tasks.csv      # Extracted Anytime tasks
-├── someday_tasks.csv      # Extracted Someday tasks
-├── task_mapping.json      # Maps Things3 UUIDs to Google Task IDs
-├── sync_state.json        # Tracks task states for change detection
-└── local_sync_workflow.log # Sync operation logs
-```
+## Background schedule
 
-## Configuration
+Switch it on in Settings → Schedule, or with `schedule install`. This creates one launch agent for
+your user, `com.things3googlesync.agent`, which starts a sync at the interval you chose.
 
-Edit `config.sh` to customize:
-- `GOOGLE_TASKS_SYNC` - Set to 1 to sync all lists (not just Today)
-- Log retention settings
-- File paths
+- A scheduled sync never opens a browser. If the Google sign-in has expired it stops and notifies you.
+- After you change sync settings, scheduled syncs only preview until you have run one sync by hand.
+- Quiet hours and "notify me only when something needs attention" are in Settings.
+- The first scheduled sync may show a macOS prompt asking to let Python control Things. Allow it once.
 
-## Testing
+## Where things are stored
 
-Run the test suite to verify your setup:
-```bash
-python3 test_local_workflow.py
-```
+Nothing the sync stores lives in this folder.
 
-This tests:
-- Things3 to Google Tasks sync
-- All lists synchronization
-- Completed task sync
-- English task processing (if configured)
+| What | Where |
+| --- | --- |
+| Settings, sync state, backups, logs | `~/Library/Application Support/Things3GoogleSync/` |
+| Google sign-in, optional OpenAI key | macOS Keychain |
+| Launch agent | `~/Library/LaunchAgents/com.things3googlesync.agent.plist` |
 
-## Troubleshooting
+The sync state is backed up before every sync and can be restored or reset from Diagnostics. A reset
+loses no tasks: the next sync re-matches them by the Things id kept in each Google task's notes.
 
-### Common Issues
+The control center listens on `127.0.0.1` only, requires a per-install session token, and rejects
+requests from other sites. Task titles, the Google sign-in, and the OAuth client secret stay on this
+Mac. None of them belong in this repository.
 
-1. **"No Things3 UUID found"** - Normal for tasks created directly in Google Tasks
-2. **Auth token errors** - Verify your Things3 auth token is correct
-3. **Sync not running** - Check LaunchAgent status with `launchctl list`
+Licensed under the MIT License. See `LICENSE`.
 
-### View Logs
+## Optional: rewrite captured titles
+
+Off by default. When switched on in Settings, the title of a task captured from Google is rewritten
+into the Things title format (two emojis, then a Hebrew imperative sentence) using OpenAI. Only the
+title is sent. If the rewrite fails or the answer is not in that format, the original title is kept
+and the reason is written to the log.
+
+## Development
 
 ```bash
-# Main workflow log
-tail -f outputs/local_sync_workflow.log
-
-# Two-way sync details
-tail -f outputs/two_way_sync.log
+venv/bin/python -m pytest          # unit tests; no real Things, Google or network
+cd web && npm run build            # type-check and build the control center
 ```
 
-### Reset Sync
+Tests run against a synthetic Things database and an in-memory Google service. No real task data
+belongs in this repository.
 
-To start fresh:
-```bash
-rm outputs/task_mapping.json outputs/sync_state.json
-./local_sync_workflow.sh
-```
-
-## Uninstall
-
-To remove the automated sync:
-```bash
-launchctl unload ~/Library/LaunchAgents/com.things3.local_sync.plist
-rm ~/Library/LaunchAgents/com.things3.local_sync.plist
-```
-
-## License
-
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+Layout: `things_sync/` (engine, Things and Google access, store, server, scheduler, menu bar, Dock app),
+`web/` (React control center), and `tests/`.

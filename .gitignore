@@ -1,98 +1,25 @@
-# General
 .DS_Store
-*.log
-*.tmp
-*.swp
-*.swo
-*.bak
-*.old
-*.orig
-*.pyc
-*.pyo
 __pycache__/
-.idea/
-.vscode/
-.env*
-*.iml
+*.pyc
+.pytest_cache/
+.mypy_cache/
 
-# Configuration
+# Local environments
+venv/
+.venv/
+.env
+.env.*
+
+# Secrets and data that must stay on this Mac
 config.sh
-!config.sh.example
-
-# Local overrides
-local.*
-
-# Archive directory
-archive/
-!archive/.gitkeep
-
-# Android
-android-app/app/build/
-android-app/app/.gradle/
-android-app/.gradle/
-android-app/.idea/
-android-app/local.properties
-android-app/app/release/
-android-app/app/debug/
-android-app/app/.cxx/
-
-# Server
-server-graphql-api/.env*
-server-graphql-api/db/
-server-graphql-api/log/
-server-graphql-api/tmp/
-
-# Apple Shortcuts
-apple-shortcuts/Images/
-
-# Misc
+credentials.json
+token.json
+secrets/
 *.sqlite
 *.db
 *.db-journal
-*.pem
-*.key
-*.crt
-*.p12
-*.jks
-*.keystore
-*.bak
-*.backup
-*.swp
-*.swo
-*.apk
-*.ipynb_checkpoints/
-# CSV outputs
 outputs/*.csv
-!outputs/.gitkeep
 
-# Google Tasks credentials
-secrets/*.json
-!secrets/.gitkeep
-server/credentials.json
-server/token.json
-
-# Server secrets - ignore actual credentials but keep examples
-server/secrets/*.json
-!server/secrets/*.example
-!server/secrets/.gitkeep
-
-# Ignore all files in server/ except example files
-server/*
-!server/README.md
-!server/credentials.json.example
-!server/token.json.example
-!server/process_english_tasks.py
-!server/run_processor.sh
-!server/env.example
-!server/apple_shortcuts/
-!server/apple_shortcuts/**
-!server/outputs/
-server/outputs/*.csv
-!server/outputs/.gitkeep
-!server/secrets/
-!server/setup_and_run.sh
-!server/run_every_30s.sh
-!server/requirements.txt
-
-# Python virtual environment
-venv/
+# Control center build
+web/node_modules/
+web/dist/
